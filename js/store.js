@@ -13,6 +13,13 @@ const NV = {
   {id:'weight',name:'Weight measurement',device:'Weighing scale',devicePage:'device.html',fields:[{key:'weight',label:'Weight',unit:'kg',sample:65,min:2,max:300}]},
   {id:'temp',name:'Body temperature',device:'Thermometer',devicePage:'device.html',fields:[{key:'temp',label:'Body temperature',unit:'°C',sample:36.8,min:30,max:45}]},
   {id:'spo2',name:'SpO₂ and pulse rate',device:'Pulse oximeter',devicePage:'device.html',fields:[{key:'spo2',label:'SpO₂',unit:'%',sample:98,min:50,max:100},{key:'pulse',label:'Pulse rate (oximeter)',unit:'bpm',sample:76,min:30,max:220}]},
+  {id:'body',name:'Body Composition',device:'BIA body composition analyzer',devicePage:'device.html',fields:[{key:'fat',label:'Body fat',unit:'%',sample:22.4,min:2,max:75},{key:'fatmass',label:'Fat mass',unit:'kg',sample:14.6,min:1,max:200},{key:'ffm',label:'Fat-free mass',unit:'kg',sample:50.4,min:10,max:200},{key:'muscle',label:'Muscle mass',unit:'kg',sample:47.8,min:5,max:150},{key:'water',label:'Total body water',unit:'%',sample:55.2,min:20,max:80},{key:'visceral',label:'Visceral fat level',unit:'level',sample:8,min:1,max:60},{key:'bone',label:'Bone mass',unit:'kg',sample:2.6,min:0.5,max:10},{key:'bmr',label:'Basal metabolic rate',unit:'kcal/day',sample:1480,min:500,max:5000}]},
+  {id:'glucose',name:'Blood Glucose',device:'Glucometer',devicePage:'device.html',fields:[{key:'context',label:'Sample timing',unit:'',sample:'Random',options:["Fasting", "After meal", "Random"]},{key:'glucose',label:'Blood glucose',unit:'mg/dL',sample:104,min:20,max:600}]},
+  {id:'hb',name:'Hemoglobin',device:'Hemoglobin meter',devicePage:'device.html',fields:[{key:'hb',label:'Hemoglobin',unit:'g/dL',sample:13.6,min:3,max:25}]},
+  {id:'lipid',name:'Lipid Profile',device:'Lipid analyzer',devicePage:'device.html',fields:[{key:'tc',label:'Total cholesterol',unit:'mg/dL',sample:182,min:50,max:500},{key:'hdl',label:'HDL cholesterol',unit:'mg/dL',sample:48,min:10,max:150},{key:'ldl',label:'LDL cholesterol',unit:'mg/dL',sample:108,min:10,max:400},{key:'tg',label:'Triglycerides',unit:'mg/dL',sample:130,min:20,max:1000},{key:'vldl',label:'VLDL cholesterol',unit:'mg/dL',sample:26,min:2,max:200}]},
+  {id:'spiro',name:'Spirometer',device:'Spirometer',devicePage:'device.html',fields:[{key:'fvc',label:'FVC',unit:'L',sample:3.8,min:0.3,max:9},{key:'fev1',label:'FEV1',unit:'L',sample:3.1,min:0.2,max:8},{key:'pef',label:'PEF',unit:'L/min',sample:450,min:50,max:900},{key:'fef',label:'FEF 25–75%',unit:'L/s',sample:3.2,min:0.1,max:10}]},
+  {id:'steth',name:'Digital Stethoscope',device:'Digital stethoscope',devicePage:'device.html',fields:[{key:'site',label:'Listening site',unit:'',sample:'Heart',options:['Heart','Lungs (front)','Lungs (back)','Abdomen']},{key:'notes',label:'Listener notes',unit:'',text:true}]},
+  {id:'urine',name:'Urine Analyzer',device:'Urine analyzer',devicePage:'device.html',fields:[{key:'leu',label:'Leukocytes',unit:'',sample:'Negative',options:["Negative", "Trace", "1+", "2+", "3+"]},{key:'nit',label:'Nitrite',unit:'',sample:'Negative',options:["Negative", "Positive"]},{key:'uro',label:'Urobilinogen',unit:'',sample:'Normal',options:["Normal", "2 mg/dL", "4 mg/dL", "8 mg/dL"]},{key:'pro',label:'Protein',unit:'',sample:'Negative',options:["Negative", "Trace", "1+", "2+", "3+"]},{key:'ph',label:'pH',unit:'',sample:6,min:4.5,max:9},{key:'blood',label:'Blood',unit:'',sample:'Negative',options:["Negative", "Trace", "1+", "2+", "3+"]},{key:'sg',label:'Specific gravity',unit:'',sample:1.015,min:1,max:1.04},{key:'ket',label:'Ketones',unit:'',sample:'Negative',options:["Negative", "Trace", "1+", "2+", "3+"]},{key:'bil',label:'Bilirubin',unit:'',sample:'Negative',options:["Negative", "1+", "2+", "3+"]},{key:'glu',label:'Glucose (urine)',unit:'',sample:'Negative',options:["Negative", "Trace", "1+", "2+", "3+"]}]},
   // BP stays last: it has its own preparation and measurement pages.
   {id:'bp',name:'Blood Pressure (BP)',device:'BP monitor',devicePage:'device.html'}
  ],
@@ -20,7 +27,26 @@ const NV = {
  multi(){return this.selectedTests().some(id=>id!=='bp')},
  bpLater(){return this.selectedTests().indexOf('bp')>0},
  result(id){return this.get('results',{})[id]||null},
- setResult(id,value){const all=this.get('results',{});all[id]=value;this.set('results',all);this.clear('reportGenerated')},
+ setResult(id,value){
+  if(value.status==='completed'&&!value.time){value={...value,time:new Date().toLocaleString()};this.saveRecord(id,value)}
+  const all=this.get('results',{});all[id]=value;this.set('results',all);this.clear('reportGenerated')
+ },
+ // Saved records stay in this browser (demo storage, not a database).
+ records(){try{return JSON.parse(localStorage.getItem('nv_records'))||[]}catch{return []}},
+ saveRecord(id,r){
+  const rec={patientId:this.get('pid',''),patient:this.get('name',''),age:this.get('age',''),testId:id,test:this.test(id).name,device:this.test(id).device,method:r.method||'device',time:r.time,values:r.values};
+  const list=[...this.records(),rec].slice(-100);
+  try{localStorage.setItem('nv_records',JSON.stringify(list))}
+  catch{try{delete rec.values.audio;localStorage.setItem('nv_records',JSON.stringify(list))}catch{}}
+ },
+ ready4(id){return ['connected','manual'].includes(this.devState(id))},
+ fieldText(f,v){return v===undefined||v===''?'':f.label+': '+v+(f.unit?' '+f.unit:'')},
+ derived(id){
+  const v=this.result(id)?.values||{},out=[];
+  if(id==='lipid'&&v.tc&&v.hdl)out.push(['Non-HDL cholesterol',v.tc-v.hdl,'mg/dL'],['Total/HDL ratio',(v.tc/v.hdl).toFixed(1),'']);
+  if(id==='spiro'&&v.fvc&&v.fev1)out.push(['FEV1/FVC',(v.fev1/v.fvc*100).toFixed(1),'%']);
+  return out;
+ },
  devState(id){return id==='bp'?this.deviceStatus():this.result(id)?.device||'disconnected'},
  isDone(id){
   if(id!=='bp')return ['completed','skipped'].includes(this.result(id)?.status);
@@ -31,11 +57,13 @@ const NV = {
  allDone(){const ids=this.selectedTests();return ids.length>0&&ids.every(id=>this.isDone(id))},
  // A test can start only after every earlier selected test is completed or skipped.
  turn(id){const ids=this.selectedTests(),i=ids.indexOf(id);return i>=0&&(i===0||!!this.get('historyDone'))&&ids.slice(0,i).every(x=>this.isDone(x))},
- firstReady(){const id=this.selectedTests()[0];return !!id&&['connected','skipped'].includes(this.devState(id))},
+ firstReady(){const id=this.selectedTests()[0];return !!id&&['connected','manual','skipped'].includes(this.devState(id))},
  testLabel(id){const ids=this.selectedTests();return 'Test '+(ids.indexOf(id)+1)+' of '+ids.length},
  valueText(id){
-  const r=this.result(id);
-  return r?.status==='completed'?this.test(id).fields.map(f=>r.values[f.key]+' '+f.unit).join(' · '):'—';
+  const r=this.result(id);if(r?.status!=='completed')return '—';
+  const fields=this.test(id).fields;
+  if(['height','weight','temp','spo2'].includes(id))return fields.filter(f=>r.values[f.key]!==undefined).map(f=>r.values[f.key]+' '+f.unit).join(' · ');
+  return [...fields.map(f=>this.fieldText(f,r.values[f.key])),...this.derived(id).map(d=>d[0]+': '+d[1]+(d[2]?' '+d[2]:'')),r.values.audio?'Audio recording saved':''].filter(Boolean).join(' · ');
  },
  bmi(){
   const h=this.result('height'),w=this.result('weight'),ids=this.selectedTests();
@@ -118,7 +146,7 @@ const NV = {
    if(current!=='bp'){
     const r=this.result(current);
     if(r?.status==='failed')return 'test-error.html?test='+current;
-    return r?.device==='connected'?'test-measure.html?test='+current:'device.html';
+    return this.ready4(current)?'test-measure.html?test='+current:'device.html';
    }
    if(!['connected','skipped'].includes(this.deviceStatus()))return 'device.html';
   }
@@ -149,7 +177,7 @@ const NV = {
    'register.html':mode==='new'&&g('consent'),
    'verify.html':!!mode&&(mode==='existing'||(g('consent')&&g('registered'))),
    'tests.html':profile,'device.html':picked,'connect.html':bpTurn,'device-error.html':bpTurn&&this.deviceStatus()==='failed',
-   'test-connect.html':turn,'test-measure.html':turn&&history&&r?.device==='connected',
+   'test-connect.html':turn,'test-measure.html':turn&&history&&['connected','manual'].includes(r?.device),
    'test-result.html':mine&&this.isDone(id),'test-error.html':turn&&r?.status==='failed','summary.html':complete,
    'symptoms.html':device,'medicines.html':device&&g('symptomsDone'),'health.html':device&&g('symptomsDone')&&g('medicinesDone'),
    'bp-prep.html':history&&bpTurn&&this.deviceStatus()==='connected',

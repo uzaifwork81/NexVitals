@@ -145,3 +145,7 @@ Rules are evaluated from top to bottom: the highest high-BP stage wins when the 
 - The multi-test summary labels systolic, diastolic and pulse separately and shows the BP category card.
 - On screens wider than 900 px the bottom strip for the zoom buttons is removed. Screens up to 900 px tall use compact spacing. Small screens, the report and high zoom levels still scroll.
 - Low BP (below 90 systolic or 60 diastolic) remains an extra category from the earlier assignment.
+
+## Seven more tests (28 December 2026)
+
+Body Composition, Blood Glucose, Hemoglobin, Lipid Profile, Spirometer, Digital Stethoscope and Urine Analyzer use the existing connect, measure and result flow. Each non-BP test offers device (simulated) or manual entry. Completed results are saved with patient details in this browser's localStorage. The stethoscope records from the computer microphone and gives no diagnosis. No clinical categories are applied to the new values.
