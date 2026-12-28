@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff dashboard | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="dashboard">
+<aside data-menu="staff" data-active="dashboard"></aside>
+<div class="page">
+<header><span>Staff workspace</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main>
+<p class="eyebrow">Staff workspace</p><h1>Monitoring dashboard</h1><p class="sub">Current demonstration session. No live database is connected.</p><div class="grid"><div class="card ">Patients<b id="patientCount">0</b></div><div class="card ">Checkups<b id="checkCount">0</b></div><div class="card ">Reports<b id="reportCount">0</b></div></div><div class="card "><div class="filters"><input id="q" aria-label="Search patient" placeholder="Search patient ID / name"><input id="f" aria-label="Filter by status" placeholder="Filter by status"></div><div class="scroll"><table><thead><tr><th>Patient ID</th><th>Patient name</th><th>Status</th><th>Action</th></tr></thead><tbody id="patients"></tbody></table></div></div><div class="btns"><button type="button" id="newCheck" class="primary" >Start new checkup</button><button type="button" data-go="reports.html" >Reports</button><button type="button" id="logout" >Logout</button></div>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

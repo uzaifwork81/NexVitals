@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measuring blood pressure | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="measure">
+<aside data-menu="checkup" data-active="measure"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main class="bp-screen">
+  <div class="bp-heading">
+    <p class="eyebrow bp-stage bp-stage-measuring">Test 1 of 1 <span aria-hidden="true">·</span> Measuring</p>
+    <h1>Blood pressure</h1>
+    <p class="sub">Upper-arm BP monitor <span class="bp-demo-label">· Simulation</span></p>
+  </div>
+  <div class="duo bp-layout">
+    <section class="card bp-context" aria-labelledby="bp-before-title">
+    <h2 class="bp-card-label" id="bp-before-title">Before you measure</h2>
+    <p class="bp-device"><span data-symbol="device"></span> Device: connected (demo)</p>
+    <p class="bp-instruction">Rest 5 minutes; back supported; feet flat; arm at heart level; correct cuff.</p>
+    <p class="note bp-context-note">Keep still and avoid talking while the demonstration runs.</p>
+    </section>
+    <section class="card bp-status bp-status-measuring" aria-labelledby="bp-status-title">
+    <h2 class="bp-card-label" id="bp-status-title">Measuring <span id="pulseIcon" class="bp-progress-mark" data-symbol="pulse"></span></h2>
+    <div class="bp-reading" aria-label="No reading yet">—</div>
+    <p class="bp-status-message" id="measureStatus" role="status">Measurement in progress… | Reading: —</p>
+    <div class="bp-progress"><progress id="mBar" max="100" value="0" aria-label="Measurement progress"></progress><span id="percent" class="bp-progress-number">0%</span></div>
+    <p class="bp-status-detail">Please wait. No numerical reading is accepted until completion.</p>
+    </section>
+  </div>
+  <div class="btns bp-actions"><button type="button" disabled aria-busy="true">Please wait</button></div>
+  <p class="note bp-footer-note">Demonstration only. No connected medical hardware or actual patient reading.</p>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

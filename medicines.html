@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicines | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="medicines">
+<aside data-menu="checkup" data-active="health"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main>
+<p class="eyebrow">Health history</p><h1>Are you taking any medicines?</h1><form class="card" id="medForm" novalidate><div class="choices"><label class="opt"><input type="radio" name="med" value="yes"> Yes</label><label class="opt"><input type="radio" name="med" value="no"> No</label><label class="opt"><input type="radio" name="med" value="unsure"> Not sure</label></div><label>Current medicines (if Yes)<input id="cur" placeholder="Sample medicine details" ></label><label>Previous medicines or relevant history<input id="prev" placeholder="Optional" ></label><label>Additional notes<input id="notes" placeholder="Optional" ></label><p class="msg" id="msg" role="alert"></p><div class="btns"><button type="button" data-back>Back</button><button type="submit" class="primary" >Next</button></div></form>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

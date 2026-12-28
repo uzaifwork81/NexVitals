@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device connection error | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="device-error">
+<aside data-menu="checkup" data-active="device"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main class="bp-screen">
+  <div class="bp-heading">
+    <p class="eyebrow bp-stage bp-stage-error">Test 1 of 1 <span aria-hidden="true">·</span> Connection error</p>
+    <h1>Blood pressure</h1>
+    <p class="sub">Upper-arm BP monitor <span class="bp-demo-label">· Simulation</span></p>
+  </div>
+  <div class="duo bp-layout">
+    <section class="card bp-context" aria-labelledby="bp-before-title">
+    <h2 class="bp-card-label" id="bp-before-title">Before you retry</h2>
+    <p class="bp-device"><span data-symbol="device"></span> Device: not connected</p>
+    <p class="bp-instruction">Check that the monitor is switched on, charged and close to this screen.</p>
+    <p class="note bp-context-note">No physical device is used. This is a simulated connection.</p>
+    </section>
+    <section class="card bp-status bp-status-error" aria-labelledby="bp-status-title">
+    <h2 class="bp-card-label" id="bp-status-title">Error</h2>
+    <div class="bp-reading bp-reading-error">Try again</div>
+    <p class="bp-status-message">Connection failed — the monitor did not respond.</p>
+    <p class="bp-status-detail">No reading was captured. Retry the connection, go back, or skip this device.</p>
+    </section>
+  </div>
+  <div class="btns bp-actions"><button type="button" data-back>Back</button><button type="button" data-go="skip.html?from=device">Skip</button><button type="button" id="retry" class="primary">Retry</button></div>
+  <p class="note bp-footer-note">Demonstration only. No connected medical hardware or actual patient reading.</p>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

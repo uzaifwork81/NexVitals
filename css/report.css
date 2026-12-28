@@ -1,0 +1,84 @@
+main{max-width:1020px}
+.report-head,.identity{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.report-head .sub,.report-head h1{margin-bottom:4px}
+.monitor{width:174px;max-width:100%}
+.identity{background:#123052;border-radius:16px;padding:21px 24px;margin:20px 0;align-items:start}
+.identity div{flex:1 1 138px;min-width:0}
+.identity div:first-child{flex:2 1 200px}
+dt,.report-end{font-size:12px;color:var(--muted)}
+dd{margin:3px 0 0;font-weight:700;overflow-wrap:anywhere}
+.readings h2{margin-bottom:16px}
+td:nth-child(2){font-size:19px;font-weight:700}
+.bp-category-card h3{font-size:14px;margin-bottom:5px}
+.report-end{margin-top:20px}
+@media screen and (max-width:640px){
+ .monitor{width:115px}
+ .report-head{gap:6px}
+ .identity{padding:16px;gap:12px}
+}
+@page{size:A4 portrait;margin:15mm 16mm}
+@media print{
+ :root{--border:#d5e1eb;--muted:#49637c;--text:#102f4c;--turquoise:#006d73}
+ html,body,body[data-page=report]{min-height:0!important;height:auto;overflow:visible;color:#102f4c!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .report-head{border-top:5px solid #00878b;padding-top:12px}
+ .report-head h1{font-size:32px;letter-spacing:-1px}
+ .report-head .eyebrow{color:#006e76!important;font-size:12px}
+ .report-head .sub{font-size:13px;color:#49637c!important}
+ .monitor{width:158px}
+ .identity{background:#eaf5f7;margin:17px 0 24px;padding:16px 20px;break-inside:avoid}
+ .identity div{flex-basis:100px}
+ .identity div:first-child{flex-basis:230px}
+ main .readings{padding:0;border:none!important;margin:0 0 22px}
+ .readings h2{font-size:20px;margin-bottom:12px}
+ .readings th,.readings td{border-color:#d8e4eb;color:#163451!important;padding:10px 13px;font-size:14px}
+ .readings th{background:#e6eff6!important;font-size:12px}
+ .readings td:nth-child(2){font-size:19px}
+ .readings .ok{color:#006e68!important}
+ .readings .skip{color:#854413!important}
+ .readings .note,main .bp-screening-note{color:#49637c!important}
+ #bpCategoryCard{--ink:#50647b;border-left:6px solid var(--ink)!important;border-radius:12px;padding:18px 20px;margin:0;background:#f6f9fc!important}
+ #bpCategoryCard[data-category=normal]{--ink:#087443}
+ #bpCategoryCard[data-category=elevated]{--ink:#926900}
+ #bpCategoryCard[data-category=stage1]{--ink:#aa4300}
+ #bpCategoryCard[data-category=stage2]{--ink:#c12536}
+ #bpCategoryCard[data-category=crisis]{--ink:#790e28}
+ #bpCategoryCard[data-category=low]{--ink:#145cac}
+ #bpCategoryCard :is(h2,.eyebrow,.bp-category-badge,#mixedWarning){color:var(--ink)!important;border-color:var(--ink)!important}
+ #bpCategoryCard .bp-colour-dot{background:var(--ink);border:none}
+ #bpCategoryCard[data-category=elevated] .bp-colour-dot{background:#efc000}
+ #bpCategoryCard[data-category=stage1] .bp-colour-dot{background:#ef751b}
+ #categoryTitle{font-size:24px}
+ .bp-health-message,#mixedWarning{font-size:14px;line-height:1.45}
+ .report-end{border-top:1px solid var(--border);padding-top:10px;break-before:avoid}
+}
+
+/* Keep the illustration alongside the measurements on paper and wide screens. */
+.readings{display:grid;grid-template-columns:minmax(0,1fr) 156px;align-items:center;gap:20px}
+.body-visual{display:grid;place-items:center;background:#eaf5f7;border-radius:14px;padding:10px;margin:0}
+.body-visual img{display:block;height:265px;width:100%;object-fit:contain}
+@media screen{
+ @container (max-width:840px){
+  .readings{grid-template-columns:minmax(0,1fr)}
+  .body-visual img{height:210px}
+ }
+}
+@media print{
+ main .readings{grid-template-columns:minmax(0,1fr) 144px;gap:16px}
+ .readings th,.readings td{padding:10px 8px;font-size:13px}
+ .body-visual img{height:246px}
+}
+
+/* Five-test report: tighter rows so it still fits one A4 page. */
+@media print{
+ .multi-report .report-head h1{font-size:28px}
+ .multi-report .monitor{width:120px}
+ .multi-report .identity{margin:10px 0 12px;padding:10px 16px}
+ .multi-report main .readings{margin-bottom:12px}
+ .multi-report .readings h2{font-size:17px;margin-bottom:6px}
+ .multi-report .readings th,.multi-report .readings td{padding:4px 8px;font-size:12px}
+ .multi-report .readings td:nth-child(2){font-size:14px}
+ .multi-report #bpCategoryCard{padding:12px 16px}
+ .multi-report #categoryTitle{font-size:19px}
+ .multi-report .bp-health-message,.multi-report #mixedWarning{font-size:12px}
+ .multi-report .report-end{margin-top:8px}
+}

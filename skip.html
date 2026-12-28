@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skip measurement | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="skip">
+<aside data-menu="checkup" data-active="measure"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main>
+<p class="eyebrow">Skip</p><h1>Why are we skipping this?</h1><p class="sub">Select or enter a reason. No reading will be generated for a skipped measurement.</p><form class="card" id="skipForm" novalidate><label class="opt"><input type="radio" name="why" value="Patient declined"> Patient declined</label><label class="opt"><input type="radio" name="why" value="Device not working"> Device not working</label><label class="opt"><input type="radio" name="why" value="Patient unable to use device"> Patient unable to use device</label><label>Other reason<input id="other" placeholder="Optional reason" ></label><p class="msg" id="msg" role="alert"></p><div class="btns"><button type="button" id="cancel" >Cancel</button><button type="submit" class="primary" >Confirm skip</button></div></form>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

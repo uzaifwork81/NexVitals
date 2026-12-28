@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device status | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="device">
+<aside data-menu="checkup" data-active="device"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main>
+<p class="eyebrow">4 · Device connection</p><h1 id="deviceTitle">Blood pressure monitor</h1><p class="sub" id="selectedDeviceSummary">Connect the monitor for your selected test before continuing.</p><div class="card "><div id="deviceList"><div class="row"><span data-icon="device"> <span id="selectedDeviceName">BP monitor</span></span><strong id="deviceStatus"></strong></div></div><p class="note">No physical device is connected. This is a demonstration of the connection workflow.</p><p id="msg" class="msg" role="alert"></p><div class="btns"><button type="button" data-back>Back</button><button type="button" id="connect" >Connect / retry</button><button type="button" id="skipDevice" data-go="skip.html?from=device" >Skip device</button><button type="button" id="next" class="primary" >Continue</button></div></div>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

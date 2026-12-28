@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screening results | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="results">
+<aside data-menu="checkup" data-active="results"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main>
+<p class="eyebrow">7 · Results</p><h1>Blood pressure results</h1><p class="sub">1 test selected · 1 completed · Simulated measurement</p><section class="grid measure-values" id="bpResultValues" aria-label="Blood pressure readings">
+  <div class="card bp-value"><span>Systolic BP</span><b id="sys">—</b><small>mmHg</small></div>
+  <div class="card bp-value"><span>Diastolic BP</span><b id="dia">—</b><small>mmHg</small></div>
+  <div class="card bp-value"><span>Pulse rate</span><b id="pulse">—</b><small id="pulseUnit">bpm</small></div>
+</section><section class="card bp-category-card" id="bpCategoryCard" aria-labelledby="categoryTitle">
+  <div class="bp-category-top">
+    <div><p class="eyebrow">BP CATEGORY</p><h2 id="categoryTitle">—</h2></div>
+    <span class="bp-category-badge"><span class="bp-colour-dot" aria-hidden="true"></span><span id="resultColour">—</span></span>
+  </div>
+  <p class="bp-health-message" id="healthMessage"></p>
+  <p id="mixedWarning" class="note" hidden></p>
+  <p class="note bp-screening-note">Adult screening only. One reading alone cannot confirm a medical diagnosis. This guide is not intended for children or pregnancy. All numbers shown are simulated.</p>
+</section><div class="btns"><button type="button" data-back>Back</button><button type="button" id="generate" class="primary" >Generate report</button></div>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

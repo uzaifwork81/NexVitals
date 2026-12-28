@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test selection | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="tests">
+<aside data-menu="checkup" data-active="tests"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main>
+<p class="eyebrow">3 · Select health tests</p>
+<h1>Select health tests</h1>
+<p class="sub">Choose the tests required for this checkup. Only selected tests will appear in the next steps.</p>
+<div class="card health-test-picker">
+  <div class="test-choice-header">
+    <label class="check test-select-all"><input id="selectAll" type="checkbox" checked aria-controls="healthTestList"> <span>Select all tests</span></label>
+    <span id="selectionCount" class="test-selection-count" role="status" aria-live="polite">5 tests selected</span>
+  </div>
+  <div id="healthTestList" class="health-test-list" role="group" aria-label="Available health tests">
+    <label class="opt test-option">
+      <span data-symbol="user" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Height measurement</strong><small>Standing height</small><small>Device: Height device (demonstration)</small></span>
+      <input id="height" name="healthTest" value="height" type="checkbox" checked aria-label="Select Height measurement">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="dashboard" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Weight measurement</strong><small>Body weight</small><small>Device: Weighing scale (demonstration)</small></span>
+      <input id="weight" name="healthTest" value="weight" type="checkbox" checked aria-label="Select Weight measurement">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="device" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Body temperature</strong><small>Temperature in °C</small><small>Device: Thermometer (demonstration)</small></span>
+      <input id="temp" name="healthTest" value="temp" type="checkbox" checked aria-label="Select Body temperature">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="shield" aria-hidden="true"></span>
+      <span class="test-copy"><strong>SpO₂ and pulse rate</strong><small>Oxygen saturation and pulse</small><small>Device: Pulse oximeter (demonstration)</small></span>
+      <input id="spo2" name="healthTest" value="spo2" type="checkbox" checked aria-label="Select SpO₂ and pulse rate">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="pulse" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Blood Pressure (BP)</strong><small>Systolic pressure, diastolic pressure and pulse rate (if available)</small><small>Device: BP monitor (demonstration)</small></span>
+      <input id="bp" name="healthTest" value="bp" type="checkbox" checked aria-label="Select Blood Pressure">
+    </label>
+  </div>
+  <p class="note">Unchecked tests are not performed. BMI is calculated automatically when height and weight are both measured.</p>
+  <p class="msg" id="msg" role="alert"></p>
+  <div class="btns"><button type="button" data-back>Back</button><button type="button" id="next" class="primary">Continue to device connection</button></div>
+</div>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

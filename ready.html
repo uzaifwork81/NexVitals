@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ready for measurement | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="ready">
+<aside data-menu="checkup" data-active="measure"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main class="bp-screen">
+  <div class="bp-heading">
+    <p class="eyebrow bp-stage ">Test 1 of 1 <span aria-hidden="true">·</span> Ready</p>
+    <h1>Blood pressure</h1>
+    <p class="sub">Upper-arm BP monitor <span class="bp-demo-label">· Simulation</span></p>
+  </div>
+  <div class="duo bp-layout">
+    <section class="card bp-context" aria-labelledby="bp-before-title">
+    <h2 class="bp-card-label" id="bp-before-title">Before you measure</h2>
+    <p class="bp-device"><span data-symbol="device"></span> Device: connected (demo)</p>
+    <p class="bp-instruction">Rest 5 minutes; back supported; feet flat; arm at heart level; correct cuff.</p>
+    <div class="bp-confirmations">
+      <h3>Setup confirmation</h3>
+      <label class="check"><input type="checkbox" id="cuff"> Cuff positioning checked</label>
+      <label class="check"><input type="checkbox" id="posture"> Seated posture and arm support checked</label>
+      <label class="check bp-demo-option"><input type="checkbox" id="simulateError"> Simulate a measurement error (optional)</label>
+    </div>
+    </section>
+    <section class="card bp-status bp-status-ready" aria-labelledby="bp-status-title">
+    <h2 class="bp-card-label" id="bp-status-title">Ready</h2>
+    <div class="bp-reading" aria-label="No reading yet">—</div>
+    <p class="bp-status-message">Reading: — <span aria-hidden="true">|</span> Ready to measure</p>
+    <p class="bp-status-detail" id="readyStatus" role="status">Complete both confirmation checks.</p>
+    </section>
+  </div>
+  <section class="card bp-demo-controls" aria-labelledby="demo-values-title">
+    <h2 id="demo-values-title">Demonstration readings</h2>
+    <p class="sub">Choose a sample for testing the result categories. These are not real patient readings.</p>
+    <label>Sample scenario<select id="bpScenario">
+      <option value="standard" selected>120 / 80 mmHg · 76 bpm (original sample)</option>
+      <option value="normal">116 / 76 · Normal</option>
+      <option value="elevated">125 / 76 · Elevated</option>
+      <option value="stage1">135 / 85 · Stage 1 High BP</option>
+      <option value="stage2">150 / 95 · Stage 2 High BP</option>
+      <option value="crisis">185 / 121 · Crisis Range</option>
+      <option value="low">86 / 56 · Low BP</option>
+      <option value="mixed">145 / 55 · Mixed high and low components</option>
+      <option value="noPulse">118 / 78 · Pulse unavailable</option>
+      <option value="custom">Custom simulated readings</option>
+    </select></label>
+    <div id="customReading" class="bp-input-grid" hidden>
+      <label>Systolic (mmHg)<input id="demoSys" type="number" min="1" step="1" value="120" inputmode="numeric"></label>
+      <label>Diastolic (mmHg)<input id="demoDia" type="number" min="1" step="1" value="80" inputmode="numeric"></label>
+      <label>Pulse (bpm, optional)<input id="demoPulse" type="number" min="1" step="1" value="76" inputmode="numeric" placeholder="Leave blank"></label>
+    </div>
+    <p id="demoValidation" class="msg" role="alert"></p>
+  </section>
+  <div class="btns bp-actions"><button type="button" data-back>Back</button><button type="button" data-go="skip.html?from=measure&amp;return=ready">Skip</button><button type="button" id="start" class="primary" disabled>Start measurement</button></div>
+  <p class="note bp-footer-note">Demonstration only. No connected medical hardware or actual patient reading.</p>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

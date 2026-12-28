@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify identity | NexVitals</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="verify">
+<aside data-menu="checkup" data-active="consent"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main>
+<p class="eyebrow">Verify identity</p><h1>Verify your identity</h1><p class="sub">Enter the sample verification code. No actual OTP is sent.</p><form class="card" id="vForm" novalidate><label>Patient ID<input id="vpid" placeholder="" readonly></label><label>Verification code<input id="code" placeholder="6-digit code" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><p class="note">Demo code: <strong>123456</strong>.</p><p class="msg" id="msg" role="alert"></p><div class="btns"><button type="button" data-back>Back</button><button type="submit" class="primary" >Verify & continue</button></div></form>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

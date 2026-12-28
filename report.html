@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health screening report | NexVitals</title><link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/report.css">
+</head>
+<body data-page="report">
+<aside data-menu="checkup" data-active="results"></aside>
+<div class="page">
+<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<main>
+<div class="report-head">
+ <div><p class="eyebrow">NexVitals &nbsp; / &nbsp; Demo report</p>
+ <h1>Blood pressure report</h1><p class="sub">Generated <time id="issued"></time></p></div>
+ <svg class="monitor" viewBox="0 0 210 134" role="img" aria-label="Blood pressure monitor with an arm cuff and a symbolic pulse trace">
+  <ellipse cx="110" cy="116" rx="91" ry="8" fill="#91b7cb" opacity=".22"/>
+  <path d="M55 81 C59 132 13 117 13 94 S51 74 98 94" stroke="#5289a9" stroke-width="5" fill="none"/>
+  <g transform="rotate(-14 52 55)">
+   <path d="M22 31 Q55 13 87 31 V84 Q54 101 22 84Z" fill="#275683"/>
+   <ellipse cx="54.5" cy="31" rx="32.5" ry="10" fill="#102e54" stroke="#609ec1" stroke-width="4"/>
+   <path d="M22 44 Q54 60 87 44 V72 Q54 88 22 72Z" fill="#397eaa"/>
+   <path d="M45 64h18m-9-9v18" stroke="#baf9f2" stroke-width="5"/>
+  </g>
+  <rect x="84" y="29" width="111" height="88" rx="16" fill="#4784a1"/>
+  <rect x="84" y="22" width="111" height="88" rx="16" fill="#e2f3fa" stroke="#76adbf" stroke-width="2"/>
+  <rect x="95" y="33" width="89" height="49" rx="7" fill="#103758"/>
+  <path d="M102 59h16l6-9 7 21 9-30 8 22 5-9 5 5h18" fill="none" stroke="#42ded0" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="171" cy="96" r="8" fill="#008c90"/><path d="M102 96h23" stroke="#86b6c9" stroke-width="5" stroke-linecap="round"/>
+ </svg>
+</div>
+<dl class="identity"><div><dt>Patient name</dt><dd id="who"></dd></div>
+<div><dt>Patient ID</dt><dd id="patientId"></dd></div><div><dt>Age</dt><dd id="patientAge"></dd></div></dl>
+<section class="card readings"><div class="reading-data"><h2>Test results</h2>
+<div class="scroll"><table><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div><p class="note" id="foot"></p></div><figure class="body-visual"><img src="assets/circulation.png" alt="Illustration of the human body showing the heart and major blood vessels"></figure></section><section class="card bp-category-card" id="bpCategoryCard" aria-labelledby="categoryTitle">
+  <div class="bp-category-top">
+    <div><p class="eyebrow">BP CATEGORY</p><h2 id="categoryTitle">—</h2></div>
+    <span class="bp-category-badge"><span class="bp-colour-dot" aria-hidden="true"></span><span id="resultColour">—</span></span>
+  </div>
+  <h3>What this means</h3><p class="bp-health-message" id="healthMessage"></p>
+  <p id="mixedWarning" class="note" hidden></p>
+  <p class="note bp-screening-note">Adult screening only. One reading alone cannot confirm a medical diagnosis. This guide is not intended for children or pregnancy. All numbers shown are simulated.</p>
+</section><p class="report-end">NexVitals &nbsp; / &nbsp; Demonstration only · No real device connected</p><div class="btns"><button type="button" data-back>Back</button><a class="button staff-login" id="staffLogin" href="login.html">Staff / Admin login</a><button type="button" id="print" class="primary" >Print / Save as PDF</button></div>
+</main>
+</div>
+<script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>
