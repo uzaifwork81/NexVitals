@@ -1,24 +1,13 @@
 // Adult screening rules supplied in the assignment (AHA chart plus low BP).
 // Pure functions: the same classification is reused on all result screens.
 const BP = {
- presets:{
-  standard:{sys:120,dia:80,pulse:76},
-  normal:{sys:116,dia:76,pulse:72},
-  elevated:{sys:125,dia:76,pulse:74},
-  stage1:{sys:135,dia:85,pulse:78},
-  stage2:{sys:150,dia:95,pulse:82},
-  crisis:{sys:185,dia:121,pulse:90},
-  low:{sys:86,dia:56,pulse:65},
-  mixed:{sys:145,dia:55,pulse:78},
-  noPulse:{sys:118,dia:78,pulse:null}
- },
  categories:{
-  normal:{label:'Normal',colour:'Green',message:'This sample is in the normal adult screening range. Continue routine monitoring.'},
-  elevated:{label:'Elevated',colour:'Yellow',message:'This sample is above the normal range. Recheck and discuss repeated elevated readings with a healthcare professional.'},
-  stage1:{label:'Stage 1 High BP',colour:'Orange',message:'This sample is in the Stage 1 high BP range. Arrange repeat measurements and discuss them with a healthcare professional.'},
-  stage2:{label:'Stage 2 High BP',colour:'Red',message:'This sample is in the Stage 2 high BP range. Contact a healthcare professional promptly for follow-up.'},
-  crisis:{label:'Crisis Range',colour:'Dark red',message:'This sample is in the crisis range. If this were a real reading with chest pain, breathing difficulty, weakness, numbness, vision or speech changes, or other concerning symptoms, call local emergency services immediately. Without concerning symptoms, wait at least one minute, recheck and contact a healthcare professional as soon as possible if it remains in this range.'},
-  low:{label:'Low BP',colour:'Blue',message:'This sample has a low blood pressure component. Seek professional advice if low readings persist or cause symptoms such as dizziness or fainting; seek urgent care for severe symptoms.'},
+  normal:{label:'Normal',colour:'Green',message:'This reading is in the normal adult screening range. Continue routine monitoring.'},
+  elevated:{label:'Elevated',colour:'Yellow',message:'This reading is above the normal range. Recheck and discuss repeated elevated readings with a healthcare professional.'},
+  stage1:{label:'Stage 1 High BP',colour:'Orange',message:'This reading is in the Stage 1 high BP range. Arrange repeat measurements and discuss them with a healthcare professional.'},
+  stage2:{label:'Stage 2 High BP',colour:'Red',message:'This reading is in the Stage 2 high BP range. Contact a healthcare professional promptly for follow-up.'},
+  crisis:{label:'Crisis Range',colour:'Dark red',message:'This reading is in the crisis range. If you have chest pain, breathing difficulty, weakness, numbness, vision or speech changes, or other concerning symptoms, call local emergency services immediately. Without concerning symptoms, wait at least one minute, recheck and contact a healthcare professional as soon as possible if it remains in this range.'},
+  low:{label:'Low BP',colour:'Blue',message:'This reading has a low blood pressure component. Seek professional advice if low readings persist or cause symptoms such as dizziness or fainting; seek urgent care for severe symptoms.'},
   unavailable:{label:'Not classified',colour:'Neutral',message:'This adult screening guide is not appropriate for every patient. Seek an age-appropriate clinical assessment.'}
  },
  positive(value){return Number.isSafeInteger(value)&&value>0},

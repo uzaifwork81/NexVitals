@@ -1,56 +1,44 @@
-// Demo-only state. Same-tab session storage, no database or real credentials.
+// Checkup state. Same-tab session storage, no database or real credentials.
 const NV = {
- get(k,f=null){try{const v=sessionStorage.getItem('nv_'+k);return v===null?f:JSON.parse(v)}catch{return f}},
- set(k,v){sessionStorage.setItem('nv_'+k,JSON.stringify(v))},
- reset(){Object.keys(sessionStorage).filter(k=>k.startsWith('nv_')&&k!=='nv_staff').forEach(k=>sessionStorage.removeItem(k))},
+ get(k,f=null){try{const v=sessionStorage.getItem('nv2_'+k);return v===null?f:JSON.parse(v)}catch{return f}},
+ set(k,v){sessionStorage.setItem('nv2_'+k,JSON.stringify(v))},
+ reset(){Object.keys(sessionStorage).filter(k=>k.startsWith('nv2_')&&k!=='nv2_staff').forEach(k=>sessionStorage.removeItem(k))},
  restart(){this.reset();this.clear('staff')},
- clear(...keys){keys.forEach(k=>sessionStorage.removeItem('nv_'+k))},
+ clear(...keys){keys.forEach(k=>sessionStorage.removeItem('nv2_'+k))},
  esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))},
- sample:BP.presets.standard,
- // Register only supported tests with implemented measurement and device routes.
  testCatalog:[
-  {id:'height',name:'Height measurement',device:'Height device',devicePage:'device.html',fields:[{key:'height',label:'Height',unit:'cm',sample:170,min:50,max:250}]},
-  {id:'weight',name:'Weight measurement',device:'Weighing scale',devicePage:'device.html',fields:[{key:'weight',label:'Weight',unit:'kg',sample:65,min:2,max:300}]},
-  {id:'temp',name:'Body temperature',device:'Thermometer',devicePage:'device.html',fields:[{key:'temp',label:'Body temperature',unit:'°C',sample:36.8,min:30,max:45}]},
-  {id:'spo2',name:'SpO₂ and pulse rate',device:'Pulse oximeter',devicePage:'device.html',fields:[{key:'spo2',label:'SpO₂',unit:'%',sample:98,min:50,max:100},{key:'pulse',label:'Pulse rate (oximeter)',unit:'bpm',sample:76,min:30,max:220}]},
-  // BP stays last: it has its own preparation and measurement pages.
-  {id:'bp',name:'Blood Pressure (BP)',device:'BP monitor',devicePage:'device.html'}
- ],
+  ['spo2','SpO₂','Masimo / Nonin Module'],
+  ['ecg','ECG','3-lead / 12-lead ECG Module'],
+  ['bp','Blood Pressure','SunTech NIBP Module'],
+  ['temp','Temperature','MAX30205 / TMP117'],
+  ['resp','Respiration','Respiration Sensor'],
+  ['weight','Weight','Load Cell Medical Scale'],
+  ['height','Height','Laser / Ultrasonic Sensor'],
+  ['bia','Body Composition','BIA Module'],
+  ['glucose','Blood Glucose','Glucometer OEM'],
+  ['hb','Hemoglobin','Hb Analyzer'],
+  ['lipid','Lipid Profile','Cholesterol Analyzer'],
+  ['spirometer','Spirometer','Lung Function Module'],
+  ['stethoscope','Digital Stethoscope','Electronic Stethoscope'],
+  ['urine','Urine Analyzer','Urine Strip Reader']
+ ].map(([id,name,device])=>({id,name,device})),
  test(id){return this.testCatalog.find(t=>t.id===id)},
  multi(){return this.selectedTests().some(id=>id!=='bp')},
  bpLater(){return this.selectedTests().indexOf('bp')>0},
- result(id){return this.get('results',{})[id]||null},
- setResult(id,value){const all=this.get('results',{});all[id]=value;this.set('results',all);this.clear('reportGenerated')},
- devState(id){return id==='bp'?this.deviceStatus():this.result(id)?.device||'disconnected'},
- isDone(id){
-  if(id!=='bp')return ['completed','skipped'].includes(this.result(id)?.status);
-  const out=this.get('outcome');
-  return out==='skipped'||(out==='completed'&&!!this.reading()&&!!this.get('testsFinished'));
+ result(id){
+  const r=this.get('records',{})[id];
+  return r?.patient?.id===this.get('pid')?r:null;
  },
+ isDone(id){return ['completed','skipped'].includes(this.result(id)?.status)},
  current(){return this.selectedTests().find(id=>!this.isDone(id))||null},
  allDone(){const ids=this.selectedTests();return ids.length>0&&ids.every(id=>this.isDone(id))},
  // A test can start only after every earlier selected test is completed or skipped.
  turn(id){const ids=this.selectedTests(),i=ids.indexOf(id);return i>=0&&(i===0||!!this.get('historyDone'))&&ids.slice(0,i).every(x=>this.isDone(x))},
- firstReady(){const id=this.selectedTests()[0];return !!id&&['connected','skipped'].includes(this.devState(id))},
- testLabel(id){const ids=this.selectedTests();return 'Test '+(ids.indexOf(id)+1)+' of '+ids.length},
- valueText(id){
-  const r=this.result(id);
-  return r?.status==='completed'?this.test(id).fields.map(f=>r.values[f.key]+' '+f.unit).join(' · '):'—';
- },
- bmi(){
-  const h=this.result('height'),w=this.result('weight'),ids=this.selectedTests();
-  if(!ids.includes('height')||!ids.includes('weight')||h?.status!=='completed'||w?.status!=='completed')return null;
-  return (w.values.weight/(h.values.height/100)**2).toFixed(1);
- },
- overall(){
-  if(!this.multi())return this.status();
-  if(!this.allDone())return 'Not captured';
-  return this.selectedTests().some(id=>id==='bp'?!!this.reading():this.result(id).status==='completed')?'Completed':'Skipped';
- },
+ testLabel(id){return 'Test '+(this.selectedTests().indexOf(id)+1)+' of '+this.selectedTests().length},
  normalizeTests(list){return Array.isArray(list)?this.testCatalog.filter(test=>list.includes(test.id)).map(test=>test.id):[]},
- selectedTests(){return this.get('selected')?this.normalizeTests(this.get('selectedTests',['bp'])):[]},
+ selectedTests(){return this.get('selected')?this.normalizeTests(this.get('selectedTests',[])):[]},
  selectedTestDetails(){const ids=this.selectedTests();return this.testCatalog.filter(test=>ids.includes(test.id))},
- firstDevicePage(){return this.selectedTestDetails()[0]?.devicePage||'tests.html'},
+ firstDevicePage(){return 'device.html'},
  confirmTestSelection(list){
   const ids=this.normalizeTests(list);
   if(!ids.length)return false;
@@ -58,12 +46,11 @@ const NV = {
   this.set('selected',true);this.set('selectedTests',ids);return true;
  },
  hasBP(){return this.selectedTests().includes('bp')},
- reading(){const r=this.get('readingData');return this.hasBP()&&this.get('outcome')==='completed'&&BP.valid(r)?r:null},
- bpResult(){return BP.forPatient(this.reading(),this.get('age'))},
+ reading(){return this.result('bp')?.values||null},
  resetResult(){this.clear('outcome','skipReason','skipFrom','testsFinished','reportGenerated','simulateError','pendingReading','readingData')},
  resetMeasurement(){this.clear('prepDone','ready');this.resetResult()},
  resetHistory(){this.clear('symptomsDone','medicinesDone','historyDone');this.resetMeasurement()},
- resetTests(){this.clear('selected','selectedTests','device','deviceReason','results');this.resetHistory()},
+ resetTests(){this.clear('selected','selectedTests','device','deviceReason','results','records','plan','operator','entryDrafts');this.resetHistory()},
  deviceStatus(){return this.get('device','disconnected')},
  // Drafts stay even when a changed prerequisite invalidates later approvals.
  draft(key){return this.get('draft_'+key,{})},
@@ -108,57 +95,30 @@ const NV = {
    if(!this.get('consent'))return 'consent.html';
   }
   if(!this.selectedTests().length)return 'tests.html';
-  if(!this.firstReady())return this.firstDevicePage();
+  if(!this.get('plan'))return 'device.html';
   if(!this.get('symptomsDone'))return 'symptoms.html';
   if(!this.get('medicinesDone'))return 'medicines.html';
   if(!this.get('historyDone'))return 'health.html';
-  const current=this.current();
-  if(this.multi()){
-   if(!current)return 'summary.html';
-   if(current!=='bp'){
-    const r=this.result(current);
-    if(r?.status==='failed')return 'test-error.html?test='+current;
-    return r?.device==='connected'?'test-measure.html?test='+current:'device.html';
-   }
-   if(!['connected','skipped'].includes(this.deviceStatus()))return 'device.html';
-  }
-  if(this.deviceStatus()==='skipped')return 'partial.html';
-  if(!this.get('prepDone'))return 'bp-prep.html';
-  const result=this.get('outcome');
-  if(result==='skipped')return 'partial.html';
-  if(!this.get('ready'))return 'ready.html';
-  if(result==='completed')return this.reading()?(this.get('testsFinished')?'results.html':'completed.html'):'ready.html';
-  if(result==='failed')return 'error.html';
-  return BP.valid(this.get('pendingReading'))?'measure.html':'ready.html';
+  const id=this.current();
+  if(!id)return 'summary.html';
+  if(id==='bp'&&!this.get('prepDone'))return 'bp-prep.html';
+  return 'test-measure.html?test='+id;
  },
  required(target){
-  const [page,query='']=target.split('?');
-  const g=k=>this.get(k), mode=g('mode'), profile=mode&&g('verified')&&g('consent')&&(mode!=='new'||g('registered'));
-  const params=new URLSearchParams(query), id=params.get('test'), other=!!id&&id!=='bp';
-  const picked=profile&&this.selectedTests().length>0, multi=this.multi();
-  const test=profile&&this.hasBP(), device=picked&&this.firstReady(), history=device&&g('symptomsDone')&&g('medicinesDone')&&g('historyDone');
-  const bpTurn=test&&this.turn('bp');
-  const prepared=history&&bpTurn&&this.deviceStatus()==='connected'&&g('prepDone'),ready=prepared&&g('ready'),out=g('outcome');
-  const skipped=history&&test&&(out==='skipped'||this.deviceStatus()==='skipped');
-  const finished=ready&&!!this.reading()&&g('testsFinished');
-  const mine=picked&&other&&this.selectedTests().includes(id), r=mine?this.result(id):null, turn=mine&&this.turn(id);
-  const complete=history&&multi&&this.allDone();
+  const [page,q]=target.split('?'),id=new URLSearchParams(q).get('test');
+  const g=k=>this.get(k),mode=g('mode');
+  const profile=mode&&g('pid')&&g('verified')&&g('consent')&&(mode!=='new'||g('registered'));
+  const picked=profile&&this.selectedTests().length, plan=picked&&g('plan');
+  const done=plan&&g('symptomsDone')&&g('medicinesDone')&&g('historyDone');
   const allowed={
    'index.html':true,'identify.html':true,'help.html':true,'login.html':true,
-   'consent.html':!!mode&&(mode==='new'||g('verified')),
-   'register.html':mode==='new'&&g('consent'),
-   'verify.html':!!mode&&(mode==='existing'||(g('consent')&&g('registered'))),
-   'tests.html':profile,'device.html':picked,'connect.html':bpTurn,'device-error.html':bpTurn&&this.deviceStatus()==='failed',
-   'test-connect.html':turn,'test-measure.html':turn&&history&&r?.device==='connected',
-   'test-result.html':mine&&this.isDone(id),'test-error.html':turn&&r?.status==='failed','summary.html':complete,
-   'symptoms.html':device,'medicines.html':device&&g('symptomsDone'),'health.html':device&&g('symptomsDone')&&g('medicinesDone'),
-   'bp-prep.html':history&&bpTurn&&this.deviceStatus()==='connected',
-   'ready.html':prepared,'measure.html':ready&&(BP.valid(g('pendingReading'))||!!this.reading()||out==='failed'||out==='skipped'),
-   'completed.html':ready&&!!this.reading(),'error.html':ready&&out==='failed',
-   'skip.html':other?turn:test&&(params.get('from')==='measure'?prepared:bpTurn),
-   'results.html':!multi&&finished,'partial.html':!multi&&skipped,
-   'report-ready.html':g('reportGenerated')&&(multi?complete:finished||skipped),
-   'report.html':g('reportGenerated')&&(multi?complete:finished||skipped),
+   'consent.html':mode==='new'||g('verified'),'register.html':mode==='new'&&g('consent'),
+   'verify.html':mode==='existing'||g('registered'),'tests.html':profile,'device.html':picked,
+   'symptoms.html':plan,'medicines.html':plan&&g('symptomsDone'),'health.html':plan&&g('medicinesDone'),
+   'bp-prep.html':done&&this.current()==='bp',
+   'test-measure.html':done&&id&&this.next()===target,
+   'test-result.html':done&&this.selectedTests().includes(id)&&this.isDone(id),
+   'summary.html':done&&this.allDone()
   };
   if(['dashboard.html','patients.html','devices.html','history.html','reports.html','audit.html'].includes(page))return g('staff')?'':'login.html';
   return allowed[page]?'':this.next();
@@ -181,38 +141,18 @@ const NV = {
  // Keep the logical clinical workflow's Back direction even after visiting Help.
  // Completing or failing a transient measurement returns Back to Ready, not an auto-redirect loop.
  backTarget(page,search=''){
-  const mode=this.get('mode'), query=new URLSearchParams(search);
-  const status=this.status(), from=this.get('skipFrom','ready');
-  const map={
-   'index.html':'index.html','identify.html':'index.html','consent.html':mode==='existing'?'verify.html':'identify.html',
-   'verify.html':mode==='new'?'register.html':'identify.html','register.html':'consent.html',
-   'tests.html':mode==='new'?'verify.html':'consent.html','device.html':'tests.html','connect.html':'device.html','device-error.html':'device.html',
+  const id=new URLSearchParams(search).get('test')||this.current();
+  const ids=this.selectedTests(),prev=ids[ids.indexOf(id)-1];
+  const prior=prev?'test-result.html?test='+prev:'health.html';
+  return ({
+   'identify.html':'index.html','verify.html':this.get('mode')==='new'?'register.html':'identify.html',
+   'register.html':'consent.html','consent.html':this.get('mode')==='new'?'identify.html':'verify.html',
+   'tests.html':this.get('mode')==='new'?'verify.html':'consent.html','device.html':'tests.html',
    'symptoms.html':'device.html','medicines.html':'symptoms.html','health.html':'medicines.html',
-   'bp-prep.html':'health.html','ready.html':'bp-prep.html','measure.html':'ready.html',
-   'error.html':'ready.html','completed.html':'ready.html',
-   'skip.html':query.get('from')==='measure'?(query.get('return')==='ready'||this.get('outcome')!=='failed'?'ready.html':'error.html'):'device.html',
-   'partial.html':this.deviceStatus()==='skipped'?'health.html':'skip.html?from=measure&return='+from,
-   'results.html':'completed.html','report-ready.html':status==='Completed'?'results.html':'partial.html','report.html':'report-ready.html',
-   'login.html':'index.html','dashboard.html':'login.html','patients.html':'dashboard.html','devices.html':'dashboard.html',
-   'history.html':'dashboard.html','reports.html':'dashboard.html','audit.html':'dashboard.html','help.html':this.get('helpReturn','index.html')
-  };
-  const id=query.get('test'), other=id&&id!=='bp', r=other?this.result(id):null, ids=this.selectedTests(), last=ids[ids.length-1];
-  Object.assign(map,{
-   'test-connect.html':'device.html','test-result.html':'device.html',
-   'test-measure.html':ids[0]===id?'health.html':'test-connect.html?test='+id,
-   'test-error.html':r?.device==='failed'?'device.html':'test-measure.html?test='+id,
-   'summary.html':last==='bp'?(this.reading()?'completed.html':'device.html'):'test-result.html?test='+last
-  });
-  if(page==='skip.html'&&other)map[page]=r?.status==='failed'?'test-error.html?test='+id:query.get('from')==='measure'?'test-measure.html?test='+id:'device.html';
-  if(page==='report-ready.html'&&this.multi())map[page]='summary.html';
-  let dest=map[page]||'index.html';
-  const visited=this.previousVisited();
-  const staffPages=['login.html','dashboard.html','patients.html','devices.html','history.html','reports.html','audit.html'];
-  if(staffPages.includes(page)&&visited)dest=visited;
-  if(page==='report.html'&&visited&&staffPages.includes(visited.split('?')[0]))dest=visited;
-  if(page==='help.html'&&visited)dest=visited;
-  return this.required(dest)?'index.html':dest;
+   'test-measure.html':id==='bp'?'bp-prep.html':prior,'test-result.html':prior,'bp-prep.html':prior,
+   'summary.html':'test-result.html?test='+ids.at(-1),'help.html':this.get('helpReturn','index.html')
+  })[page]||'index.html';
  },
- status(){const out=this.get('outcome');return out==='completed'&&this.reading()?'Completed':out==='failed'?'Failed':out==='skipped'||this.deviceStatus()==='skipped'?'Skipped':'Not captured'},
- report(){this.set('issuedAt',Date.now());this.set('reportGenerated',true);location.href='report-ready.html'}
+ status(){return this.result('bp')?.status==='completed'?'Completed':'Not captured'},
+ overall(){return this.allDone()?'Complete':'In progress'}
 };

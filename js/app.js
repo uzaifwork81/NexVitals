@@ -29,23 +29,14 @@ const side=$('aside[data-menu]');
 if(side){
  const menu=side.dataset.menu;
  if(pageName==='skip.html'&&!location.search.includes('from=measure'))side.dataset.active='device';
- side.innerHTML=brand()+'<div class="tag">'+(menu==='staff'?'STAFF WORKFLOW':'PATIENT WORKFLOW')+'</div><button type="button" id="menuToggle" aria-controls="workflowMenu" aria-expanded="false">Menu</button><nav id="workflowMenu" aria-label="Workflow">'+menus[menu].map(([file,label,key,i])=>'<a href="'+file+'" '+(key===side.dataset.active?'class="on" aria-current="step"':'')+'>'+icon(i)+label+'</a>').join('')+'</nav><div class="ver">NexVitals demonstration<br>Sample data only</div>';
+ side.innerHTML=brand()+'<div class="tag">'+(menu==='staff'?'STAFF WORKFLOW':'PATIENT WORKFLOW')+'</div><button type="button" id="menuToggle" aria-controls="workflowMenu" aria-expanded="false">Menu</button><nav id="workflowMenu" aria-label="Workflow">'+menus[menu].map(([file,label,key,i])=>'<a href="'+file+'" '+(key===side.dataset.active?'class="on" aria-current="step"':'')+'>'+icon(i)+label+'</a>').join('')+'</nav><div class="ver">NexVitals • Checkup<br>Session storage only</div>';
  const toggle=document.getElementById('menuToggle');
  if(toggle)toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
  if(menu==='checkup'){
   side.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{
    let dest=a.getAttribute('href');
-   if(dest==='results.html'&&NV.status()==='Skipped')dest='partial.html';
-   if(dest==='results.html'&&NV.status()==='Failed')dest='error.html';
-   if(dest==='results.html'&&NV.status()==='Completed'&&!NV.get('testsFinished'))dest='completed.html';
-   if(dest==='bp-prep.html'&&NV.status()==='Skipped'&&NV.get('historyDone'))dest='partial.html';
-   else if(dest==='bp-prep.html'&&NV.get('ready'))dest=NV.status()==='Completed'?'completed.html':NV.status()==='Failed'?'error.html':NV.status()==='Skipped'?'partial.html':'ready.html';
-   if(dest==='consent.html'&&NV.get('mode')==='new'&&NV.get('consent')&&!NV.get('registered'))dest='register.html';
-   if(NV.multi()){
-    const link=a.getAttribute('href');
-    if(link==='results.html')dest=NV.allDone()?'summary.html':NV.get('historyDone')?NV.next():'summary.html';
-    if(link==='bp-prep.html'&&NV.current()!=='bp')dest=NV.get('historyDone')?NV.next():'bp-prep.html';
-   }
+   if(dest==='results.html')dest='summary.html';
+   if(dest==='bp-prep.html'&&NV.get('historyDone'))dest=NV.next();
    e.preventDefault();
    if(NV.required(dest)) showWarning();else go(dest);
   }));
@@ -64,7 +55,7 @@ if(!blocked){
  if(pageName!=='help.html')NV.set('lastPage',current);
  NV.visit(current);
  $$('[data-back]').forEach(b=>b.addEventListener('click',()=>{const dest=NV.backTarget(pageName,location.search);NV.trimBack(dest);go(dest)}));
- $$('[data-restart]').forEach(b=>b.addEventListener('click',()=>{NV.restart();go('index.html')}));
+ $$('[data-restart]').forEach(b=>b.addEventListener('click',()=>{if(!confirm('End this session and clear all readings?'))return;NV.restart();go('index.html')}));
 }
 // Form drafts are restored before page-specific controllers initialize.
 // Passwords and the demonstration verification code are deliberately not stored.

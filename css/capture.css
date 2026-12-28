@@ -1,0 +1,24 @@
+.capture{max-width:1200px;width:100%;margin:auto;overflow-wrap:anywhere}
+.capture .tiles,.capture .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}
+.capture .split,.capture .results{grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));align-items:start}
+.capture .tiles label,.capture .pick label{display:flex;align-items:center;gap:14px;margin:0;cursor:pointer}
+.capture .tiles label{padding:18px;background:linear-gradient(120deg,#123052db,#0e2a5188);border:1px solid #31557a;border-radius:17px;font-weight:650;transition:.2s}
+.capture .tiles label:hover,.capture .tiles label:has(:checked){border-color:#4bd9d0;background:#104462}
+.capture input[type=checkbox]{width:21px;height:21px;accent-color:#4bd9d0;flex:none;margin:0}
+.capture .tiles label small,.capture .meta{display:block;color:#a8bdd2;margin-top:6px;font-size:.87rem;line-height:1.5;font-weight:400}
+.capture .pick,.capture .pair,.capture dl div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #244563}
+.capture .pick{margin-bottom:16px;color:#4bd9d0}
+.capture .card{min-width:0;margin:0;padding:clamp(18px,2.5vw,32px);height:auto}
+.capture .card label{display:block;margin:16px 0}
+.capture input,.capture select{max-width:100%;min-width:0}
+.capture dd{margin:0;font-weight:bold;color:#4bd9d0}
+.capture #feedback{color:#ffabae}
+.capture #state{padding:16px;border-left:3px solid #09b8d6;background:#081d3680}
+.capture .classification{padding:10px;border-radius:10px;color:white;background:#244563}
+.capture .normal{background:#096740}.capture .stage1{background:#fc9945;color:#081d36}.capture .stage2{background:#c32738}.capture .crisis{background:#880b25}.capture .elevated{background:#ffdc64;color:#081d36}
+.capture progress{width:100%;accent-color:#09b8d6}
+@media print{
+ aside,header,.btns,.nv-zoom-controls{display:none!important}
+ body,.page,.capture,.capture *{background:white!important;color:black!important;overflow:visible!important;height:auto!important;box-shadow:none!important;margin-left:0!important}
+ .capture .results{display:block}.capture article{break-inside:avoid;border:1px solid #aaa;margin-bottom:10px!important}
+}

@@ -1,3 +1,30 @@
+# NexVitals | Measurement workflow · 28 December 2026
+
+Based on uzaifwork81/NexVitals main at 5c80d4d. The earlier notes below document the previous release. This section supersedes simulation instructions.
+
+## Start
+
+Run `python -m http.server 8388 --bind 127.0.0.1` in the project folder. Open http://127.0.0.1:8388/ in a modern browser. No build step. Use de-identified data only. The legacy staff login is a prototype, not an access control. Do not deploy with patient data.
+
+1. Identify a patient from a source record or register, confirm identity and complete consent.
+2. Select tests, review the devices, enter the operator name or ID and complete history.
+3. For each selected test, use the indicated units and confirm the local measurement time. BP retains the five-minute preparation timer. ECG requires a lead configuration. Optional values stay absent when omitted.
+4. Check the result, then advance or repeat. Skipping creates a status record without measurements. The final summary supports printing and Save as PDF. Restart clears this tab's session, including results. Changing test selection clears saved readings after confirmation.
+
+Records are scoped to one checkup in sessionStorage. No database, verified operator identity, server synchronization or permanent record retention. The operator field is self-reported. An approved authenticated backend and clinical review of units, limits and operating procedures are required before patient use.
+
+## Integration
+
+The 14 entries in js/store.js are the only selectable tests. js/capture.js uses a distinct test-measure.html?test=ID route for each test and shares validation with the device path. The first seven are Arun's assignment. Tests 8–14 have starter fields for team review. ECG captures reported parameters, not waveforms or an automatic interpretation. Existing height, weight and temperature entry limits come from the previous frontend, not manufacturer certification.
+
+No SDKs ship with this build. A trusted local integration must expose window.NexVitalsDevices keyed by catalog ID before js/capture.js runs. Each adapter must provide a live boolean connected, connect(options), measure(options), disconnect() and a disconnect event. Both async methods receive an AbortSignal as options.signal, optional options.leads and options.onProgress(percent). Reject failures. Return a fresh {measuredAt, values} from measure, with an ISO timestamp including time zone synchronized to the client clock, precise to milliseconds. Use field keys and units in js/capture.js and include ECG leads. Never supply fallback values. Confirm patient and hardware pairing in the driver. Verify with real equipment before deployment.
+
+## Verification
+
+Run `node tests/bp-test.cjs`. With the server running and Playwright plus Chromium available, run `node tests/capture.cjs` (set CHROME to a local executable if necessary). The tests use isolated fixtures and a test-only adapter. Earlier flow, layout and browser scripts target retired simulation screens and are not evidence for this release. The historical example PDF is not a checkup output.
+
+---
+
 # NexVitals — Responsive screening interface and PDF reports
 
 CognivoSoft Technologies | BP results assignment (24 December 2026)

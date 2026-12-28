@@ -7,9 +7,9 @@
 <body data-page="identify">
 <aside data-menu="checkup" data-active="identify"></aside>
 <div class="page">
-<header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
+<header><span>Health checkup</span><small>SESSION ONLY</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the session and return to Welcome">Restart</button></div></header>
 <main>
-<p class="eyebrow">1 · Identify patient</p><h1>Find your record</h1><p class="sub">Enter the demonstration patient ID or create a sample profile.</p><form class="card" id="idForm" novalidate><label>Patient ID<input id="pid" placeholder="KIO-7KQ3MP" autocomplete="off"></label><div class="info">Returning patient demo ID: <strong>KIO-7KQ3MP</strong>. No ID? Register as a new patient.</div><p class="msg" id="msg" role="alert"></p><div class="btns"><button type="button" data-go="index.html" >Home</button><button type="button" id="register" >Register</button><button type="submit" class="primary" >Confirm</button></div></form>
+<p class="eyebrow">1 · Identify patient</p><h1>Identify patient</h1><p class="sub">Use the source record or register a new patient. No directory lookup is connected.</p><form class="card" id="idForm"><label>Patient ID<input id="pid" maxlength="64"></label><label>Patient name<input id="patientName" maxlength="100"></label><label>Age in years<input id="patientAge" inputmode="numeric"></label><p class="msg" id="msg" role="alert"></p><div class="btns"><button type="button" data-go="index.html" >Home</button><button type="button" id="register" >Register</button><button type="submit" class="primary" >Confirm</button></div></form>
 </main>
 </div>
 <script src="js/bp.js"></script><script src="js/store.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
