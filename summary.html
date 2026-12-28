@@ -9,7 +9,7 @@
 <div class="page">
 <header><span>Health checkup</span><small>DEMONSTRATION</small><a href="help.html">Help</a><div class="workflow-actions" role="group" aria-label="Page navigation"><button type="button" id="navBack" data-back>Back</button><button type="button" id="navRestart" data-restart title="Clear the demo session and return to Welcome">Restart</button></div></header>
 <main>
-<p class="eyebrow">7 · Results</p><h1>Final results summary</h1><p class="sub" id="summaryCount"></p>
+<p class="eyebrow">7 · Results</p><h1>Final results summary</h1><p class="sub" id="summaryCount"></p><p class="sub" id="patientLine"></p>
 <div class="card"><div class="scroll"><table><thead><tr><th>Test</th><th>Result</th><th>Status</th></tr></thead><tbody id="summaryRows"></tbody></table></div><p class="note">All values are simulated. Skipped tests have no values.</p></div>
 <section class="card bp-category-card" id="bpCategoryCard" aria-labelledby="categoryTitle">
   <div class="bp-category-top">
@@ -20,6 +20,7 @@
   <p id="mixedWarning" class="note" hidden></p>
   <p class="note bp-screening-note">Adult screening only. One reading alone cannot confirm a medical diagnosis. This guide is not intended for children or pregnancy. All numbers shown are simulated.</p>
 </section>
+<div class="card"><h2>Saved records</h2><p class="note">Kept in this browser only.</p><div class="scroll"><table><thead><tr><th>Date and time</th><th>Test</th><th>Method</th></tr></thead><tbody id="savedRows"></tbody></table></div></div>
 <div class="btns"><button type="button" data-back>Back</button><button type="button" id="generate" class="primary">Generate report</button></div>
 </main>
 </div>

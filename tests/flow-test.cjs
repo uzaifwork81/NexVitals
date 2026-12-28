@@ -48,7 +48,7 @@ const check=(id,v=true)=>{dom[id].checked=v;dom[id].fire('change')};
 const choose=(name,value)=>evalJS(`(()=>{const xs=document.querySelectorAll(${JSON.stringify('input[name="'+name+'"]')});xs.forEach(x=>x.checked=x.value===${JSON.stringify(value)});xs.find(x=>x.checked)?.fire('change')})()`);
 const step=url=>{assert.equal(next,url);assert.equal(load(url),null)};
 const advance=ms=>{clock+=ms;for(const fn of [...timers.values()])fn()};
-const bpOnly=()=>['height','weight','temp','spo2'].forEach(i=>check(i,false));
+const bpOnly=()=>['height','weight','temp','spo2','body','glucose','hb','lipid','spiro','steth','urine'].forEach(i=>check(i,false));
 load('index.html');click('start');step('identify.html');
 assert.equal(load('ready.html'),'identify.html');load('identify.html');click('register');step('consent.html');click('decline');step('index.html');
 click('start');step('identify.html');click('register');step('consent.html');click('agree');step('register.html');
@@ -174,8 +174,8 @@ console.log('PASS: all '+files.length+' page controllers initialized; valid Back
 // Five tests: select all, individual toggles and only selected tests carried forward.
 const profile={mode:'existing',pid:'KIO-7KQ3MP',name:'Demo Patient',age:42,verified:true,consent:true};
 const start=()=>{evalJS('NV.reset()');Object.entries(profile).forEach(([k,v])=>set(k,v));assert.equal(load('tests.html'),null)};
-const all=['height','weight','temp','spo2','bp'];
-start();assert(all.every(i=>dom[i].checked)&&dom.selectAll.checked);assert.equal(dom.selectionCount.textContent,'5 tests selected');
+const all=['height','weight','temp','spo2','body','glucose','hb','lipid','spiro','steth','urine','bp'];
+start();assert(all.every(i=>dom[i].checked)&&dom.selectAll.checked);assert.equal(dom.selectionCount.textContent,'12 tests selected');
 check('selectAll',false);assert.equal(dom.selectionCount.textContent,'0 tests selected');click('next');assert.equal(next,null);assert.match(dom.msg.textContent,/Select at least one/);
 check('weight');check('bp');assert(dom.selectAll.indeterminate);click('next');step('device.html');assert.equal(evalJS('NV.selectedTests().join()'),'weight,bp');
 assert.equal(load('test-connect.html?test=height'),'device.html');assert.equal(load('connect.html'),'device.html');
@@ -183,7 +183,7 @@ set('selectedTests',['unknown']);assert.equal(evalJS('NV.selectedTests().length'
 console.log('PASS: five tests, Select All, individual selection, zero-selection guard and selected-only routing.');
 
 // Full run: success, connection error, retry, skip, measurement error, BP last, summary.
-start();click('next');step('device.html');click('connect');step('test-connect.html?test=height');
+start();['body','glucose','hb','lipid','spiro','steth','urine'].forEach(i=>check(i,false));click('next');step('device.html');click('connect');step('test-connect.html?test=height');
 check('failConnection');click('retry');advance(1800);step('test-error.html?test=height');click('retry');step('test-connect.html?test=height');assert(!dom.failConnection.checked);
 click('retry');advance(1800);click('done');step('symptoms.html');
 submit('symForm');if(!next){choose('sym','None');}fill('other','x');submit('symForm');step('medicines.html');choose('med','no');submit('medForm');step('health.html');choose('allergy','no');submit('allergyForm');step('test-measure.html?test=height');

@@ -33,8 +33,8 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
  await submit('#regForm');await at('verify.html');
  await page.fill('#code','111111');await submit('#vForm');assert((await page.locator('#msg').innerText()).includes('Incorrect'));
  await page.fill('#code','123456');await submit('#vForm');await at('tests.html');
- assert.equal(await page.locator('input[name=healthTest]').count(),5);
- const bpOnly=async()=>{for(const id of ['height','weight','temp','spo2'])await page.uncheck('#'+id)};
+ assert.equal(await page.locator('input[name=healthTest]').count(),12);
+ const bpOnly=async()=>{for(const id of ['height','weight','temp','spo2','body','glucose','hb','lipid','spiro','steth','urine'])await page.uncheck('#'+id)};
  assert(await page.locator('#selectAll').isChecked());
  await page.uncheck('#selectAll');assert(!(await page.locator('#bp').isChecked()));
  assert.equal(await page.locator('#selectionCount').innerText(),'0 tests selected');
@@ -82,7 +82,7 @@ const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+decode
  // All five tests in a real browser, ending in the summary and report.
 
  await page.evaluate(()=>{NV.reset();for(const [k,v] of Object.entries({mode:'existing',verified:true,consent:true,age:42,name:'Demo Patient',pid:'KIO-7KQ3MP'}))NV.set(k,v)});
- await go('tests.html');await click('#next');await at('device.html');
+ await go('tests.html');for(const id of ['body','glucose','hb','lipid','spiro','steth','urine'])await page.uncheck('#'+id);await click('#next');await at('device.html');
  for(const id of ['height','weight','temp','spo2']){
   await click('#connect');await at('test-connect.html?test='+id);await click('#retry');await page.waitForFunction(()=>!document.querySelector('#done').disabled);await click('#done');
   if(id==='height'){await at('symptoms.html');await page.fill('#other','None');await submit('#symForm');await page.check('[name=med][value=no]');await submit('#medForm');await page.check('[name=allergy][value=no]');await submit('#allergyForm')}

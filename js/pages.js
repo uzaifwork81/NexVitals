@@ -101,8 +101,8 @@ switch(page){
   const selected=NV.selectedTestDetails();
   if(NV.multi()){
    const history=!!NV.get('historyDone'),id=history?NV.current():selected[0].id;
-   const labels={connected:'Connected (demo)',skipped:'Skipped',failed:'Connection failed',disconnected:'Disconnected'};
-   const styles={connected:'ok',skipped:'skip',failed:'fail',disconnected:'fail'};
+   const labels={manual:'Manual entry',connected:'Connected (demo)',skipped:'Skipped',failed:'Connection failed',disconnected:'Disconnected'};
+   const styles={manual:'ok',connected:'ok',skipped:'skip',failed:'fail',disconnected:'fail'};
    $('#deviceTitle').textContent='Device connection status';
    $('#selectedDeviceSummary').textContent=id?'Next: '+NV.test(id).name+' ('+NV.testLabel(id)+'). Connect or skip this device.':'All selected tests are completed or skipped.';
    $('#deviceList').innerHTML=selected.map(t=>{
@@ -113,7 +113,7 @@ switch(page){
    $('#connect').disabled=!open;$('#skipDevice').disabled=!open;
    if(id)$('#skipDevice').dataset.go='skip.html?from=device'+(id==='bp'?'':'&test='+id);
    on('connect',()=>go(id==='bp'?'connect.html':'test-connect.html?test='+id));
-   const can=history?!id||NV.devState(id)==='connected':NV.firstReady();
+   const can=history?!id||NV.ready4(id):NV.firstReady();
    $('#next').disabled=!can;
    on('next',()=>go(history?NV.next():'symptoms.html'));break;
   }
@@ -285,8 +285,10 @@ switch(page){
    const title=$('.report-head h1');if(title)title.textContent='Health screening report';
    const row=(name,value,unit,state)=>'<tr>'+cell(name)+cell(value)+cell(unit)+'<td class="'+(value==='—'?'skip':'ok')+'">'+state+'</td></tr>';
    const others=NV.selectedTests().filter(id=>id!=='bp').flatMap(id=>{
-    const x=NV.result(id);
-    return NV.test(id).fields.map(f=>x.status==='completed'?row(f.label,x.values[f.key],f.unit,'Sample captured'):row(f.label,'—',f.unit,'Skipped'));
+    const x=NV.result(id),done=x.status==='completed',how=x.method==='manual'?'Entered manually':'Sample captured';
+    const rows=NV.test(id).fields.map(f=>{const v=done?x.values[f.key]:undefined;return v===undefined||v===''?row(f.label,'—',f.unit,done?'Not entered':'Skipped'):row(f.label,NV.esc(v),f.unit,how)});
+    if(done&&x.values.audio)rows.push(row('Audio recording','Saved','',how));
+    return rows.concat(done?NV.derived(id).map(d=>row(d[0],d[1],d[2],'Calculated')):[]);
    });
    if(NV.bmi())others.push(row('BMI (calculated)',NV.bmi(),'kg/m²','Calculated'));
    $('#rows').innerHTML=others.join('')+(NV.hasBP()?$('#rows').innerHTML:'');
@@ -333,32 +335,88 @@ switch(page){
     NV.setResult(id,{device:'connected'});connected();
    });
   });
+  on('manual',()=>{if(stop)stop();NV.setResult(id,{device:'manual'});go(NV.next())});
   on('done',()=>go(NV.next()));window.addEventListener('pagehide',()=>{if(stop)stop()});break;
  }
  case 'test-measure':{
-  const id=testId,t=NV.test(id),p=$('#mBar');let stop;
+  const id=testId,t=NV.test(id),p=$('#mBar'),steth=id==='steth';
+  const connected=NV.devState(id)==='connected';
+  let stop,manual=!connected,audio='',recorder=null,timer=null;
   $('#testStage').textContent=NV.testLabel(id)+' · Measurement';
   $('#testTitle').textContent=t.name;
-  $('#testDevice').textContent=t.device+': connected (demo)';
-  t.fields.forEach((f,i)=>{$('#label'+i).textContent=f.label+' ('+f.unit+')';if(!$('#value'+i).value)$('#value'+i).value=String(f.sample)});
-  if(t.fields.length<2)$('#field1').hidden=true;
+  const box=(f,i)=>$((f.options?'#pick':'#value')+i);
+  const render=()=>{
+   $('#testDevice').textContent=manual?'Manual entry: type the readings from your report or device. Leave unavailable ones blank.':t.device+': connected (demo)';
+   for(let i=0;i<10;i++){
+    const f=t.fields[i];$('#field'+i).hidden=!f;if(!f)continue;
+    $('#label'+i).textContent=f.label+(f.unit?' ('+f.unit+')':'');
+    const input=$('#value'+i),pick=$('#pick'+i);input.hidden=!!f.options;pick.hidden=!f.options;
+    if(f.options){
+     pick.innerHTML='<option value="">Select</option>'+f.options.map(o=>'<option>'+o+'</option>').join('');
+     pick.value=manual?'':f.sample;pick.disabled=!manual&&!['context','site'].includes(f.key);
+    }else{
+     input.type=f.text?'text':'number';input.value=manual||f.text?'':String(f.sample);input.readOnly=!manual&&!f.text;
+    }
+   }
+   $('#recorder').hidden=!steth||manual;$('#simulate').hidden=manual;
+   $('#start').textContent=manual?'Save readings':steth?'Save recording':'Start measurement';
+   $('#modeDevice').disabled=!connected;$('#modeDevice').className=manual?'':'primary';$('#modeManual').className=manual?'primary':'';
+   $('#measureStatus').textContent=manual?'Ready to enter.':'Ready to measure.';msg('');
+  };
+  render();
+  on('modeDevice',()=>{manual=false;render()});on('modeManual',()=>{manual=true;render()});
   $('#skipTest').dataset.go='skip.html?from=measure&test='+id;
+  const halt=()=>{if(timer)clearTimeout(timer);timer=null;if(recorder&&recorder.state==='recording')recorder.stop()};
+  if(steth){
+   on('record',async()=>{
+    try{
+     const stream=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];
+     recorder=new MediaRecorder(stream,{audioBitsPerSecond:32000});
+     recorder.ondataavailable=e=>chunks.push(e.data);
+     recorder.onstop=()=>{
+      stream.getTracks().forEach(x=>x.stop());
+      const reader=new FileReader();
+      reader.onload=()=>{audio=reader.result;$('#player').src=audio;$('#player').hidden=false;$('#recordState').textContent='Recording ready. Play it back before saving.'};
+      reader.readAsDataURL(new Blob(chunks,{type:recorder.mimeType}));
+      $('#record').disabled=false;$('#stopRecord').disabled=true;
+     };
+     recorder.start();$('#record').disabled=true;$('#stopRecord').disabled=false;$('#recordState').textContent='Recording… stops after 30 seconds.';
+     timer=setTimeout(halt,30000);
+    }catch{msg('Microphone is not available. Allow access, or use manual entry to save notes.')}
+   });
+   on('stopRecord',halt);
+  }
   on('start',()=>{
    const values={};
    for(const [i,f] of t.fields.entries()){
-    const raw=val('value'+i),n=Number(raw);
-    if(raw===''||!Number.isFinite(n)||n<f.min||n>f.max)return msg('Enter '+f.label+' between '+f.min+' and '+f.max+' '+f.unit+'.');
+    const raw=String(box(f,i).value).trim();
+    if(raw===''){if(!manual&&!f.text)return msg('Select '+f.label+'.');continue}
+    if(f.options||f.text){values[f.key]=raw;continue}
+    const n=Number(raw);
+    if(!Number.isFinite(n)||n<f.min||n>f.max)return msg('Enter '+f.label+' between '+f.min+' and '+f.max+' '+f.unit+'.');
     values[f.key]=n;
    }
-   msg('');$('#start').disabled=true;$('#measureStatus').textContent='Measurement in progress…';
+   if(manual&&!t.fields.some(f=>!['context','site'].includes(f.key)&&values[f.key]!==undefined))return msg('Enter at least one reading.');
+   if(manual&&id==='glucose'&&!values.context)return msg('Select the sample timing.');
+   if(values.fev1>values.fvc)return msg('FEV1 cannot be higher than FVC. Check both values.');
+   if(steth&&!manual){
+    if(!audio)return msg('Record the sound before saving.');
+    values.audio=audio;
+   }
+   msg('');
+   if(manual||steth){
+    NV.setResult(id,{device:manual?'manual':'connected',method:manual?'manual':'device',status:'completed',values});
+    return go('test-result.html?test='+id);
+   }
+   $('#start').disabled=true;$('#measureStatus').textContent='Measurement in progress…';
    const fail=$('#simulateError').checked;
    NV.setResult(id,{device:'connected'});
    stop=runProgress(p,()=>{
-    NV.setResult(id,fail?{device:'connected',status:'failed'}:{device:'connected',status:'completed',values});
+    NV.setResult(id,fail?{device:'connected',status:'failed'}:{device:'connected',method:'device',status:'completed',values});
     go((fail?'test-error.html':'test-result.html')+'?test='+id);
    },2400);
   });
-  window.addEventListener('pagehide',()=>{if(stop)stop()});break;
+  window.addEventListener('pagehide',()=>{if(stop)stop();halt()});break;
  }
  case 'test-result':{
   const id=testId,t=NV.test(id),r=NV.result(id),skipped=r.status==='skipped';
@@ -366,7 +424,8 @@ switch(page){
   $('#testTitle').textContent=t.name;
   $('#resultState').textContent=skipped?'Test skipped':'Completed';
   $('#resultState').className='statusbig'+(skipped?' skip':'');
-  $('#resultValue').textContent=skipped?'No reading was generated. Reason: '+r.reason:NV.valueText(id)+' (simulated)';
+  $('#resultValue').textContent=skipped?'No reading was generated. Reason: '+r.reason:NV.valueText(id)+(r.method==='manual'?' (entered manually)':id==='steth'?' (no automatic diagnosis)':' (simulated)');
+  if(r.values?.audio){$('#player').src=r.values.audio;$('#player').hidden=false}
   const bmi=['height','weight'].includes(id)&&NV.bmi();
   $('#bmiLine').textContent=bmi?'BMI (calculated): '+bmi+' kg/m²':'';
   const next=NV.current();
@@ -377,8 +436,8 @@ switch(page){
   on('continue',advanceNow);
   on('stay',()=>{stop();$('#autoNote').textContent='Automatic continue paused.';$('#stay').hidden=true});
   on('retry',()=>{
-   stop();const ok=r.device==='connected';
-   NV.setResult(id,{device:ok?'connected':'disconnected'});
+   stop();const ok=['connected','manual'].includes(r.device);
+   NV.setResult(id,{device:ok?r.device:'disconnected'});
    go(ok&&NV.get('historyDone')?'test-measure.html?test='+id:'test-connect.html?test='+id);
   });
   // Retry is offered only while no later test has started.
@@ -400,19 +459,23 @@ switch(page){
    const page=connection?'test-connect':'test-measure',d=NV.draft(page+'_'+id);
    d.failConnection=false;d.simulateError=false;NV.saveDraft(page+'_'+id,d);
    NV.setResult(id,{device:connection?'disconnected':'connected'});go(page+'.html?test='+id);
-  });break;
+  });
+  on('manual',()=>{NV.setResult(id,{device:'manual'});go(NV.next())});break;
  }
  case 'summary':{
   const rows=NV.selectedTests().map(id=>{
-   let value=NV.valueText(id),skip,reason;
+   let value=NV.esc(NV.valueText(id)),skip,reason;
    if(id==='bp'){const x=NV.reading();skip=!x;reason=NV.get('skipReason');value=x?'Systolic: '+x.sys+' mmHg · Diastolic: '+x.dia+' mmHg'+(x.pulse!=null?' · Pulse: '+x.pulse+' bpm':''):'—'}
    else{skip=NV.result(id).status==='skipped';reason=NV.result(id).reason}
-   return '<tr>'+cell(NV.test(id).name)+cell(value)+'<td class="'+(skip?'skip':'ok')+'">'+(skip?'Skipped: '+NV.esc(reason||''):'Completed (simulated)')+'</td></tr>';
+   return '<tr>'+cell(NV.test(id).name)+cell(value)+'<td class="'+(skip?'skip':'ok')+'">'+(skip?'Skipped: '+NV.esc(reason||''):(id!=='bp'&&NV.result(id).method==='manual'?'Completed (manual)':'Completed (simulated)'))+'</td></tr>';
   });
   if(NV.bmi())rows.push('<tr>'+cell('BMI')+cell(NV.bmi()+' kg/m²')+'<td class="ok">Calculated</td></tr>');
   $('#summaryRows').innerHTML=rows.join('');
   const total=NV.selectedTests().length,skippedCount=NV.selectedTests().filter(id=>id==='bp'?!NV.reading():NV.result(id).status==='skipped').length;
   $('#summaryCount').textContent=total+' selected · '+(total-skippedCount)+' completed · '+skippedCount+' skipped';
+  const pid=NV.get('pid','');
+  $('#patientLine').textContent='Patient: '+NV.get('name','—')+' · ID: '+(pid||'—')+' · Age: '+NV.get('age','—');
+  $('#savedRows').innerHTML=NV.records().filter(x=>x.patientId===pid).slice(-15).reverse().map(x=>'<tr>'+cell(NV.esc(x.time))+cell(NV.esc(x.test))+cell(x.method==='manual'?'Manual':'Device')+'</tr>').join('')||'<tr><td colspan="3">No saved records.</td></tr>';
   setCategory();on('generate',report);break;
  }
  case 'help':on('resume',()=>go(NV.next()));break;

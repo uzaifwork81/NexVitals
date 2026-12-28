@@ -15,7 +15,7 @@
 <div class="card health-test-picker">
   <div class="test-choice-header">
     <label class="check test-select-all"><input id="selectAll" type="checkbox" checked aria-controls="healthTestList"> <span>Select all tests</span></label>
-    <span id="selectionCount" class="test-selection-count" role="status" aria-live="polite">5 tests selected</span>
+    <span id="selectionCount" class="test-selection-count" role="status" aria-live="polite">12 tests selected</span>
   </div>
   <div id="healthTestList" class="health-test-list" role="group" aria-label="Available health tests">
     <label class="opt test-option">
@@ -37,6 +37,41 @@
       <span data-symbol="shield" aria-hidden="true"></span>
       <span class="test-copy"><strong>SpO₂ and pulse rate</strong><small>Oxygen saturation and pulse</small><small>Device: Pulse oximeter (demonstration)</small></span>
       <input id="spo2" name="healthTest" value="spo2" type="checkbox" checked aria-label="Select SpO₂ and pulse rate">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="device" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Body Composition</strong><small>Body fat, muscle, water and BMR (BIA)</small><small>Device: BIA body composition analyzer (demonstration)</small></span>
+      <input id="body" name="healthTest" value="body" type="checkbox" checked aria-label="Select Body Composition">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="device" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Blood Glucose</strong><small>Capillary blood sugar</small><small>Device: Glucometer (demonstration)</small></span>
+      <input id="glucose" name="healthTest" value="glucose" type="checkbox" checked aria-label="Select Blood Glucose">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="device" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Hemoglobin</strong><small>Blood hemoglobin level</small><small>Device: Hemoglobin meter (demonstration)</small></span>
+      <input id="hb" name="healthTest" value="hb" type="checkbox" checked aria-label="Select Hemoglobin">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="device" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Lipid Profile</strong><small>Cholesterol and triglycerides</small><small>Device: Lipid analyzer (demonstration)</small></span>
+      <input id="lipid" name="healthTest" value="lipid" type="checkbox" checked aria-label="Select Lipid Profile">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="device" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Spirometer</strong><small>Lung function</small><small>Device: Spirometer (demonstration)</small></span>
+      <input id="spiro" name="healthTest" value="spiro" type="checkbox" checked aria-label="Select Spirometer">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="device" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Digital Stethoscope</strong><small>Record and replay body sounds</small><small>Device: Digital stethoscope (demonstration)</small></span>
+      <input id="steth" name="healthTest" value="steth" type="checkbox" checked aria-label="Select Digital Stethoscope">
+    </label>
+    <label class="opt test-option">
+      <span data-symbol="device" aria-hidden="true"></span>
+      <span class="test-copy"><strong>Urine Analyzer</strong><small>Dipstick parameters</small><small>Device: Urine analyzer (demonstration)</small></span>
+      <input id="urine" name="healthTest" value="urine" type="checkbox" checked aria-label="Select Urine Analyzer">
     </label>
     <label class="opt test-option">
       <span data-symbol="pulse" aria-hidden="true"></span>
